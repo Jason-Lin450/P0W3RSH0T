@@ -5,6 +5,7 @@ extends Node2D
 #bottom_left = (192, 608)
 #bottom_right = (960, 608)
 @onready var Player := $Player
+@onready var Borders := $Borders
 @onready var Projectiles := $Projectiles
 @onready var SubProjectiles := $SubProjectiles
 @onready var Enemies := $Enemies
@@ -15,16 +16,30 @@ var sub_projectile_scene := preload("res://Scenes/sub_projectile.tscn")
 var enemy_scene := preload("res://Scenes/enemy.tscn")
 var indicator_scene := preload("res://Scenes/indicator.tscn")
 var rng := RandomNumberGenerator.new()
+var enemy_spawn_rate = 2
 var enemy_maxhealth = 3
 var enemy_speed = 100
 var enemy_dmg = 1
 
 func _ready() -> void:
 	rng.randomize()
-	Player.position = Vector2(352, 480)
+	Player.process_mode = Node.PROCESS_MODE_DISABLED
+	Player.position = Vector2(-Player.get_child(0).shape.radius, get_viewport_rect().size.y / 2)
+	
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(Borders.get_child(4), "position:y", Borders.get_child(4).position.y - Player.get_child(0).shape.radius * 2, 2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(Borders.get_child(6), "position:y", Borders.get_child(6).position.y + Player.get_child(0).shape.radius * 2, 2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(Player, "position:x", Player.get_child(0).shape.radius * 8, 2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await tween.finished
+	tween = create_tween().set_parallel(true)
+	tween.tween_property(Borders.get_child(4), "position:y", Borders.get_child(4).position.y + Player.get_child(0).shape.radius * 2, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(Borders.get_child(6), "position:y", Borders.get_child(6).position.y - Player.get_child(0).shape.radius * 2, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tween.finished
+	Player.process_mode = Node.PROCESS_MODE_ALWAYS
+	
 	Player.shoot.connect(_on_player_shoot)
 	Player.subshoot.connect(_on_player_sub_shoot)
-	EnemyTimer.wait_time = 2
+	EnemyTimer.wait_time = enemy_spawn_rate
 	EnemyTimer.start()
 
 func _process(delta: float) -> void:
