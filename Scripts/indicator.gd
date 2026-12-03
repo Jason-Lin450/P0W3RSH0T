@@ -8,9 +8,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	pass
 	
-func _spawn_enemy(body: Node2D):
+func _spawn_enemy(body: Node2D, time: float):
 	IndicatorSprite.texture = body.sprite.texture
-	var duration := 1.0
+	var duration := time
 	var relative_scale = body.sprite.scale / IndicatorSprite.scale
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(self, "scale", relative_scale, duration).from(relative_scale * 2)
@@ -20,4 +20,3 @@ func _spawn_enemy(body: Node2D):
 	body.visible = true
 	body.process_mode = Node.PROCESS_MODE_INHERIT
 	queue_free()
-	return

@@ -21,12 +21,12 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	PlayerHealthBar.value = Player.health
-	PlayerHealth.text = str(int(PlayerHealthBar.value))
+	PlayerHealth.text = str(int(round(PlayerHealthBar.value * 100)) / 100.0)
 	if !is_instance_valid(current_enemy) or current_enemy.health <= 0:
 		EnemyHealthBar.hide()
 		EnemyHealth.hide()
 	else:
 		EnemyHealthBar.show()
 		EnemyHealth.show()
-		EnemyHealth.text = str(int(current_enemy.health))
+		EnemyHealth.text = str(int(round(current_enemy.health * 100)) / 100.0)
 		EnemyHealthBar.value = (current_enemy.health * 1.0/current_enemy.maxhealth) * 100

@@ -1,23 +1,18 @@
 [gd_scene format=3 uid="uid://cd4e6lfjkdno5"]
 
-[ext_resource type="Script" uid="uid://dmopc7nsatnhi" path="res://Scripts/enemy.gd" id="1_hghv2"]
-[ext_resource type="Texture2D" uid="uid://4o8e0ybskn3o" path="res://Assets/EnemySprite.png" id="2_1f0kj"]
+[ext_resource type="Script" uid="uid://cq54u74r5gaeg" path="res://Scripts/enemy.gd" id="1_hghv2"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_gw16p"]
-radius = 24.0
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j6gam"]
+size = Vector2(48, 48)
 
-[node name="Enemy" type="CharacterBody2D" unique_id=289737745 groups=["enemy"]]
-collision_layer = 16
-collision_mask = 31
+[sub_resource type="CanvasTexture" id="CanvasTexture_04m2e"]
+
+[node name="Enemy" type="CharacterBody2D" unique_id=1789770884]
 script = ExtResource("1_hghv2")
-metadata/_edit_lock_ = true
 
-[node name="EnemyHB" type="CollisionShape2D" parent="." unique_id=1590692266]
-shape = SubResource("CircleShape2D_gw16p")
-metadata/_edit_lock_ = true
+[node name="EnemyHB" type="CollisionShape2D" parent="." unique_id=1628238418]
+shape = SubResource("RectangleShape2D_j6gam")
 
-[node name="EnemySprite" type="Sprite2D" parent="." unique_id=1204613453]
-position = Vector2(-4.4703484e-07, -4.4703484e-07)
-scale = Vector2(0.046875004, 0.046875004)
-texture = ExtResource("2_1f0kj")
-metadata/_edit_lock_ = true
+[node name="EnemySprite" type="Sprite2D" parent="." unique_id=1892035111]
+scale = Vector2(48, 48)
+texture = SubResource("CanvasTexture_04m2e")

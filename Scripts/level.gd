@@ -1,25 +1,38 @@
 extends Node2D
 
-#top_left = (192, 40)
-#top_right = (960, 40)
-#bottom_left = (192, 608)
-#bottom_right = (960, 608)
 @onready var Player := $Player
 @onready var Borders := $Borders
 @onready var Projectiles := $Projectiles
 @onready var SubProjectiles := $SubProjectiles
 @onready var Enemies := $Enemies
+@onready var EnemySpawns := $EnemySpawns
 @onready var Indicators := $Indicators
 @onready var EnemyTimer := $EnemyTimer
 var projectile_scene := preload("res://Scenes/projectile.tscn")
 var sub_projectile_scene := preload("res://Scenes/sub_projectile.tscn")
-var enemy_scene := preload("res://Scenes/enemy.tscn")
 var indicator_scene := preload("res://Scenes/indicator.tscn")
+var enemy_scenes: Array[PackedScene] = [
+	preload("res://Scenes/enemy_1.tscn"),
+	preload("res://Scenes/enemy_1.tscn"),
+	preload("res://Scenes/enemy_1.tscn"),
+	preload("res://Scenes/enemy_1.tscn"),
+	preload("res://Scenes/enemy_1.tscn"),
+	preload("res://Scenes/enemy_1.tscn"),
+	preload("res://Scenes/enemy_1.tscn")
+]
 var rng := RandomNumberGenerator.new()
-var enemy_spawn_rate = 2
-var enemy_maxhealth = 3
-var enemy_speed = 100
-var enemy_dmg = 1
+var spawn_times: Array[float] = [10, 6, 0.1]
+var spawn_amount: Array[int] = [1, 2, 4]
+var spawn_positions: Array[Vector2] = [
+	Vector2(768, 320), 
+	Vector2(832, 128),
+	Vector2(320, 512),
+	Vector2(832, 128),
+	Vector2(832, 256),
+	Vector2(832, 384),
+	Vector2(832, 512)
+	]
+var indicator_time = 2
 
 func _ready() -> void:
 	rng.randomize()
@@ -39,11 +52,27 @@ func _ready() -> void:
 	
 	Player.shoot.connect(_on_player_shoot)
 	Player.subshoot.connect(_on_player_sub_shoot)
-	EnemyTimer.wait_time = enemy_spawn_rate
+	
+	EnemyTimer.wait_time = 10
 	EnemyTimer.start()
 
 func _process(delta: float) -> void:
-	pass
+	if !EnemyTimer.is_stopped() and !spawn_times.is_empty() and EnemyTimer.time_left <= spawn_times[0]:
+		spawn_times.pop_front()
+		for i in range(spawn_amount[0]):
+			var enemy = enemy_scenes[0].instantiate()
+			enemy_scenes.pop_front()
+			EnemySpawns.add_child(enemy)
+			enemy.visible = false
+			enemy.process_mode = Node.PROCESS_MODE_DISABLED
+			var indicator = indicator_scene.instantiate()
+			Indicators.add_child(indicator)
+			var radius = enemy.HB.shape.radius
+			var indicatorposition = spawn_positions[0]
+			spawn_positions.pop_front()
+			indicator.position = indicatorposition
+			indicator._spawn_enemy(enemy, indicator_time)
+		spawn_amount.pop_front()
 	
 func _on_player_shoot(pos, ang) -> void:
 	var projectile = projectile_scene.instantiate()
@@ -56,24 +85,4 @@ func _on_player_sub_shoot(pos, ang) -> void:
 	SubProjectiles.add_child(subprojectile)
 	subprojectile.position = pos
 	subprojectile.rotation_degrees = ang
-
-
-func _on_enemy_timer_timeout() -> void:
-	var enemy = enemy_scene.instantiate()
-	Enemies.add_child(enemy)
-	enemy.visible = false
-	enemy.process_mode = Node.PROCESS_MODE_DISABLED
-	enemy.maxhealth = enemy_maxhealth
-	enemy.health = enemy.maxhealth
-	enemy.speed = enemy_speed
-	enemy.dmg = enemy_dmg
-	var indicator = indicator_scene.instantiate()
-	Indicators.add_child(indicator)
-	var radius = enemy.HB.shape.radius
-	var indicatorposition = Vector2(rng.randi_range(192 + radius, 960 - radius), rng.randi_range(40 + radius, 608 - radius))
 	
-	while (indicatorposition.distance_squared_to(Player.position) < 250 * 250):
-		indicatorposition = Vector2(rng.randi_range(192 + radius, 960 - radius), rng.randi_range(40 + radius, 608 - radius))
-	
-	indicator.position = indicatorposition
-	indicator._spawn_enemy(enemy)
