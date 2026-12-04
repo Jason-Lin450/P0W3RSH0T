@@ -5,7 +5,6 @@ extends Node2D
 @onready var Projectiles := $Projectiles
 @onready var SubProjectiles := $SubProjectiles
 @onready var Enemies := $Enemies
-@onready var EnemySpawns := $EnemySpawns
 @onready var Indicators := $Indicators
 @onready var EnemyTimer := $EnemyTimer
 var projectile_scene := preload("res://Scenes/projectile.tscn")
@@ -62,7 +61,7 @@ func _process(delta: float) -> void:
 		for i in range(spawn_amount[0]):
 			var enemy = enemy_scenes[0].instantiate()
 			enemy_scenes.pop_front()
-			EnemySpawns.add_child(enemy)
+			Enemies.add_child(enemy)
 			enemy.visible = false
 			enemy.process_mode = Node.PROCESS_MODE_DISABLED
 			var indicator = indicator_scene.instantiate()
