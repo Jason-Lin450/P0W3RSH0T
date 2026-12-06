@@ -1,8 +1,7 @@
 extends Enemy
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_DISABLED
-	visible = false
+	super()
 	knockback = Vector2(0, 0)
 	knockback_dampen = 1000.0
 	speed = 100.0

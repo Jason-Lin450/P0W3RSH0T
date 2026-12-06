@@ -19,19 +19,27 @@ var spawns: Array[SpawnInfo] = [
 		"position": Vector2(768, 320)
 	}),
 	SpawnInfo.new({
-		"time": 4,
+		"time": 5,
 		"scene": preload("res://Scenes/enemy_1.tscn"),
 		"position": Vector2(832, 128),
 		"reflect_x": true,
 		"reflect_y": true
 	}),
 	SpawnInfo.new({
-		"time": 6,
+		"time": 7,
 		"amount": 4,
 		"delay": 0.1,
 		"scene": preload("res://Scenes/enemy_1.tscn"),
 		"position": Vector2(832, 128),
 		"offset_y": 128
+	}),
+	SpawnInfo.new({
+		"time": 9,
+		"amount": 3,
+		"delay": 0.5,
+		"scene": preload("res://Scenes/enemy_2.tscn"),
+		"position": Vector2(342, 190),
+		"random_radius": 100
 	})
 ]
 var rng := RandomNumberGenerator.new()
@@ -104,12 +112,7 @@ func _spawn_wave(s: SpawnInfo):
 		var scene = s.scene
 		if !s.scenes.is_empty():
 			scene = s.scenes[i]
-		_spawn_indicator(
-			scene,
-			_spawn_position(s, i),
-			s.reflect_x,
-			s.reflect_y
-		)
+		_spawn_indicator(scene, _spawn_position(s, i), s.reflect_x, s.reflect_y, s.mirror)
 		if s.delay > 0:
 			await get_tree().create_timer(s.delay).timeout
 
@@ -140,8 +143,9 @@ func _random_point_in_rect(rect: Rect2) -> Vector2:
 func _spawn_indicator(
 	scene: PackedScene, 
 	pos: Vector2, 
-	rx: bool, 
-	ry: bool
+	rx: bool = false, 
+	ry: bool = false,
+	m: bool = false
 ):
 	var enemy = scene.instantiate()
 	Enemies.add_child(enemy)
@@ -150,23 +154,10 @@ func _spawn_indicator(
 	indicator.position = pos
 	indicator._spawn_enemy(enemy, indicator_time)
 	if (rx and ry):
-		_spawn_indicator(
-			scene, 
-			window.size - pos, 
-			false, 
-			false
-		)
+		_spawn_indicator(scene, window.size - pos)
 	elif (rx):
-		_spawn_indicator(
-			scene, 
-			Vector2(window.size.x - pos.x, pos.y), 
-			false, 
-			false
-		)
+		_spawn_indicator(scene, Vector2(window.size.x - pos.x, pos.y))
 	elif (ry):
-		_spawn_indicator(
-			scene, 
-			Vector2(pos.x, window.size.y - pos.y), 
-			false, 
-			false
-		)
+		_spawn_indicator(scene, Vector2(pos.x, window.size.y - pos.y))
+	if (m):
+		_spawn_indicator(scene, Vector2(pos.x, window.size.y - pos.y), true, true)

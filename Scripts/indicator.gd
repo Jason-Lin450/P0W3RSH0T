@@ -11,7 +11,7 @@ func _process(delta: float) -> void:
 func _spawn_enemy(body: Node2D, time: float):
 	IndicatorSprite.texture = body.sprite.texture
 	var duration := time
-	var relative_scale = body.sprite.scale / IndicatorSprite.scale
+	var relative_scale = body.sprite.scale * body.scale / IndicatorSprite.scale
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(self, "scale", relative_scale, duration).from(relative_scale * 2)
 	tween.tween_property(IndicatorSprite, "self_modulate:a", 0.1, duration).from(0.6)

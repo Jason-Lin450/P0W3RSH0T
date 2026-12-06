@@ -17,6 +17,7 @@ var offset_radius: float
 var offset_angle: float
 var reflect_x: bool
 var reflect_y: bool
+var mirror: bool
 
 func _init(data: Dictionary):
 	time = data["time"]
@@ -42,3 +43,4 @@ func _init(data: Dictionary):
 
 	reflect_x = data.get("reflect_x", false)
 	reflect_y = data.get("reflect_y", false)
+	mirror = data.get("mirror", false)

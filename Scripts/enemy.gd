@@ -12,8 +12,14 @@ class_name Enemy
 @onready var dmg
 
 func _ready() -> void:
+	add_to_group("enemies")
 	process_mode = Node.PROCESS_MODE_DISABLED
 	visible = false
+	collision_layer = 0
+	collision_mask = 0
+	set_collision_layer_value(5, true)
+	for i in 4:
+		set_collision_mask_value(i + 1, true)
 
 func _process_knockback(delta: float):
 	knockback = knockback.move_toward(Vector2.ZERO, knockback_dampen * delta)
@@ -26,6 +32,26 @@ func _move_towards(body: Node2D):
 	look_at(body.global_position)
 	velocity = transform.x * speed + knockback
 	move_and_slide()
+	var push := Vector2.ZERO
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy == self or !is_instance_valid(enemy):
+			continue
+		
+		var offset = global_position - enemy.global_position
+		var dist = offset.length()
+		var min_dist = 0
+		if (HB.shape is CircleShape2D and enemy.HB.shape is CircleShape2D):
+			min_dist = HB.shape.radius + enemy.HB.shape.radius
+		elif (HB.shape is CircleShape2D and enemy.HB.shape is RectangleShape2D):
+			min_dist = HB.shape.radius + enemy.HB.shape.size.x * 0.5
+		elif (HB.shape is RectangleShape2D and enemy.HB.shape is CircleShape2D):
+			min_dist = HB.shape.size.x * 0.5 + enemy.HB.shape.radius
+		elif (HB.shape is RectangleShape2D and enemy.HB.shape is RectangleShape2D):
+			min_dist = HB.shape.size.x * 0.5 + enemy.HB.shape.size.x * 0.5
+		if dist < min_dist and dist > 0:
+			push += offset.normalized() * (min_dist - dist)
+
+	global_position += push * 0.1
 
 func _process_collision():
 	for i in get_slide_collision_count():

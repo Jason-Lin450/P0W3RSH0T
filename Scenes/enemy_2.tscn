@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://4w83o4pbq5ak"]
+
+[ext_resource type="PackedScene" uid="uid://cd4e6lfjkdno5" path="res://Scenes/enemy.tscn" id="1_t3d2o"]
+[ext_resource type="Script" uid="uid://bardfhlxbc6ey" path="res://Scripts/enemy_2.gd" id="2_527ua"]
+[ext_resource type="Texture2D" uid="uid://bx12rugbykh11" path="res://Assets/Enemy2Sprite.png" id="3_48bj6"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1f0kj"]
+radius = 24.0
+
+[node name="Enemy_2" unique_id=1789770884 instance=ExtResource("1_t3d2o")]
+collision_layer = 16
+collision_mask = 31
+script = ExtResource("2_527ua")
+metadata/_edit_lock_ = true
+
+[node name="EnemyHB" parent="." index="0" unique_id=1628238418]
+shape = SubResource("CircleShape2D_1f0kj")
+metadata/_edit_lock_ = true
+
+[node name="EnemySprite" parent="." index="1" unique_id=1892035111]
+position = Vector2(-4.4703495e-07, -4.4703495e-07)
+scale = Vector2(0.046875, 0.046875)
+texture = ExtResource("3_48bj6")
+metadata/_edit_lock_ = true

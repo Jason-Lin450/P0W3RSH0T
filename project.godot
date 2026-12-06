@@ -24,8 +24,8 @@ window/stretch/aspect="expand"
 
 player=""
 levelui=""
-enemy=""
 borders=""
+enemies=""
 
 [input]
 

@@ -19,7 +19,7 @@ texture = SubResource("CanvasTexture_qk2o7")
 metadata/_edit_lock_ = true
 
 [node name="Player" parent="." unique_id=1981473793 instance=ExtResource("1_k5f4k")]
-position = Vector2(320, 512)
+position = Vector2(328, 168)
 
 [node name="Borders" parent="." unique_id=242374955 instance=ExtResource("2_6phgx")]
 
