@@ -2,6 +2,8 @@ extends Node2D
 
 @onready var Player := $Player
 @onready var Borders := $Borders
+@onready var LeftBorderTop := $Borders/LeftBorderTop
+@onready var LeftBorderBottom := $Borders/LeftBorderBottom
 @onready var Projectiles := $Projectiles
 @onready var SubProjectiles := $SubProjectiles
 @onready var Enemies := $Enemies
@@ -10,69 +12,81 @@ extends Node2D
 var projectile_scene := preload("res://Scenes/projectile.tscn")
 var sub_projectile_scene := preload("res://Scenes/sub_projectile.tscn")
 var indicator_scene := preload("res://Scenes/indicator.tscn")
-var enemy_scenes: Array[PackedScene] = [
-	preload("res://Scenes/enemy_1.tscn"),
-	preload("res://Scenes/enemy_1.tscn"),
-	preload("res://Scenes/enemy_1.tscn"),
-	preload("res://Scenes/enemy_1.tscn"),
-	preload("res://Scenes/enemy_1.tscn"),
-	preload("res://Scenes/enemy_1.tscn"),
-	preload("res://Scenes/enemy_1.tscn")
+var spawns: Array[SpawnInfo] = [
+	SpawnInfo.new({
+		"time": 0,
+		"scene": preload("res://Scenes/enemy_1.tscn"),
+		"position": Vector2(768, 320)
+	}),
+	SpawnInfo.new({
+		"time": 4,
+		"scene": preload("res://Scenes/enemy_1.tscn"),
+		"position": Vector2(832, 128),
+		"reflect_x": true,
+		"reflect_y": true
+	}),
+	SpawnInfo.new({
+		"time": 6,
+		"amount": 4,
+		"delay": 0.1,
+		"scene": preload("res://Scenes/enemy_1.tscn"),
+		"position": Vector2(832, 128),
+		"offset_y": 128
+	})
 ]
 var rng := RandomNumberGenerator.new()
-var spawn_times: Array[float] = [10, 6, 0.1]
-var spawn_amount: Array[int] = [1, 2, 4]
-var spawn_positions: Array[Vector2] = [
-	Vector2(768, 320), 
-	Vector2(832, 128),
-	Vector2(320, 512),
-	Vector2(832, 128),
-	Vector2(832, 256),
-	Vector2(832, 384),
-	Vector2(832, 512)
-	]
 var indicator_time = 2
+var window: Rect2
 
 func _ready() -> void:
+	window = get_viewport_rect()
 	rng.randomize()
 	Player.process_mode = Node.PROCESS_MODE_DISABLED
-	Player.position = Vector2(-Player.get_child(0).shape.radius, get_viewport_rect().size.y / 2)
+	Player.position = Vector2(-Player.get_child(0).shape.radius, window.size.y / 2)
 	
+	var radius = Player.get_child(0).shape.radius
 	var tween = create_tween().set_parallel(true)
-	tween.tween_property(Borders.get_child(4), "position:y", Borders.get_child(4).position.y - Player.get_child(0).shape.radius * 2, 2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(Borders.get_child(6), "position:y", Borders.get_child(6).position.y + Player.get_child(0).shape.radius * 2, 2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(Player, "position:x", Player.get_child(0).shape.radius * 8, 2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(
+		LeftBorderTop, 
+		"position:y", 
+		LeftBorderTop.position.y - radius * 2, 2
+		).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(
+		LeftBorderBottom, 
+		"position:y", 
+		LeftBorderBottom.position.y + radius * 2, 2
+		).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(
+		Player, 
+		"position:x", 
+		radius * 8, 2
+		).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await tween.finished
 	tween = create_tween().set_parallel(true)
-	tween.tween_property(Borders.get_child(4), "position:y", Borders.get_child(4).position.y + Player.get_child(0).shape.radius * 2, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(Borders.get_child(6), "position:y", Borders.get_child(6).position.y - Player.get_child(0).shape.radius * 2, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(
+		LeftBorderTop, 
+		"position:y", 
+		LeftBorderTop.position.y + radius * 2, 0.5
+		).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(
+		LeftBorderBottom, 
+		"position:y", 
+		LeftBorderBottom.position.y - radius * 2, 0.5
+		).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tween.finished
 	Player.process_mode = Node.PROCESS_MODE_ALWAYS
 	
 	Player.shoot.connect(_on_player_shoot)
 	Player.subshoot.connect(_on_player_sub_shoot)
 	
-	EnemyTimer.wait_time = 10
-	EnemyTimer.start()
+	EnemyTimer.start(spawns[0].time)
 
-func _process(delta: float) -> void:
-	if !EnemyTimer.is_stopped() and !spawn_times.is_empty() and EnemyTimer.time_left <= spawn_times[0]:
-		spawn_times.pop_front()
-		for i in range(spawn_amount[0]):
-			var enemy = enemy_scenes[0].instantiate()
-			enemy_scenes.pop_front()
-			Enemies.add_child(enemy)
-			enemy.visible = false
-			enemy.process_mode = Node.PROCESS_MODE_DISABLED
-			var indicator = indicator_scene.instantiate()
-			Indicators.add_child(indicator)
-			var radius = enemy.HB.shape.radius
-			var indicatorposition = spawn_positions[0]
-			spawn_positions.pop_front()
-			indicator.position = indicatorposition
-			indicator._spawn_enemy(enemy, indicator_time)
-		spawn_amount.pop_front()
-	
+func _on_enemy_timer_timeout() -> void:
+	_spawn_wave(spawns[0])
+	spawns.pop_front()
+	if !spawns.is_empty():
+		EnemyTimer.start(spawns[0].time)
+
 func _on_player_shoot(pos, ang) -> void:
 	var projectile = projectile_scene.instantiate()
 	Projectiles.add_child(projectile)
@@ -84,4 +98,75 @@ func _on_player_sub_shoot(pos, ang) -> void:
 	SubProjectiles.add_child(subprojectile)
 	subprojectile.position = pos
 	subprojectile.rotation_degrees = ang
-	
+
+func _spawn_wave(s: SpawnInfo):
+	for i in s.amount:
+		var scene = s.scene
+		if !s.scenes.is_empty():
+			scene = s.scenes[i]
+		_spawn_indicator(
+			scene,
+			_spawn_position(s, i),
+			s.reflect_x,
+			s.reflect_y
+		)
+		if s.delay > 0:
+			await get_tree().create_timer(s.delay).timeout
+
+func _spawn_position(s: SpawnInfo, i: int) -> Vector2:
+	if !s.scenes.is_empty():
+		return s.positions[i]
+	if s.random_radius > 0:
+		return s.position + _random_circle_offset(s.random_radius)
+	if s.random_rect.size > Vector2.ZERO:
+		return _random_point_in_rect(s.random_rect)
+	return s.position + _pattern_offset(s, i)
+
+func _pattern_offset(s: SpawnInfo, i: int) -> Vector2:
+	var xy = Vector2(s.offset_x, s.offset_y) * i
+	var polar = Vector2.from_angle(
+		s.angle + s.offset_angle * i
+	) * (
+		s.radius + s.offset_radius * i
+	)
+	return xy + polar
+
+func _random_circle_offset(radius: float) -> Vector2:
+	return Vector2.from_angle(rng.randf_range(0.0, TAU)) * sqrt(rng.randf()) * radius
+
+func _random_point_in_rect(rect: Rect2) -> Vector2:
+	return rect.position + Vector2(rng.randf(), rng.randf()) * rect.size
+
+func _spawn_indicator(
+	scene: PackedScene, 
+	pos: Vector2, 
+	rx: bool, 
+	ry: bool
+):
+	var enemy = scene.instantiate()
+	Enemies.add_child(enemy)
+	var indicator = indicator_scene.instantiate()
+	Indicators.add_child(indicator)
+	indicator.position = pos
+	indicator._spawn_enemy(enemy, indicator_time)
+	if (rx and ry):
+		_spawn_indicator(
+			scene, 
+			window.size - pos, 
+			false, 
+			false
+		)
+	elif (rx):
+		_spawn_indicator(
+			scene, 
+			Vector2(window.size.x - pos.x, pos.y), 
+			false, 
+			false
+		)
+	elif (ry):
+		_spawn_indicator(
+			scene, 
+			Vector2(pos.x, window.size.y - pos.y), 
+			false, 
+			false
+		)

@@ -39,3 +39,5 @@ metadata/_edit_lock_ = true
 one_shot = true
 
 [node name="LevelUI" parent="." unique_id=1982443914 instance=ExtResource("4_81xng")]
+
+[connection signal="timeout" from="EnemyTimer" to="." method="_on_enemy_timer_timeout"]

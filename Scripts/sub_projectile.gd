@@ -4,6 +4,7 @@ extends Area2D
 @onready var Player := get_tree().get_first_node_in_group("player")
 @onready var Borders := get_tree().get_nodes_in_group("borders")
 @onready var Enemies := get_tree().get_nodes_in_group("enemy")
+var rng := RandomNumberGenerator.new()
 var hit_enemies: Array[Node2D] = []
 var speed
 var dmg
@@ -52,7 +53,7 @@ func _on_body_entered(body: Node2D) -> void:
 			hit_enemies.append(body)
 			Enemies = get_tree().get_nodes_in_group("enemy").filter(func(enemy): return is_instance_valid(enemy) and !hit_enemies.has(enemy))
 			if (Enemies.is_empty()):
-				rotation_degrees = randf_range(0, 360)
+				rotation_degrees = rng.randf_range(0, 360)
 			else:
 				look_at(Enemies.pick_random().global_position)
 			ricochets -= 1
