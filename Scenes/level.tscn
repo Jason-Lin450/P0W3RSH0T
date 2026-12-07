@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c12qq5g6yv0s1"]
 
-[ext_resource type="Script" uid="uid://7qt8yawbqu03" path="res://Scripts/level.gd" id="1_6phgx"]
+[ext_resource type="Script" uid="uid://7qt8yawbqu03" path="res://Scripts/level.gd" id="1_81xng"]
 [ext_resource type="PackedScene" uid="uid://bo4opnevbgyhh" path="res://Scenes/player.tscn" id="1_k5f4k"]
 [ext_resource type="PackedScene" uid="uid://dpesq5smo2ln2" path="res://Scenes/borders.tscn" id="2_6phgx"]
 [ext_resource type="PackedScene" uid="uid://bfrx8tmam0yrp" path="res://Scenes/level_ui.tscn" id="4_81xng"]
@@ -8,7 +8,7 @@
 [sub_resource type="CanvasTexture" id="CanvasTexture_qk2o7"]
 
 [node name="Level" type="Node2D" unique_id=1621707310]
-script = ExtResource("1_6phgx")
+script = ExtResource("1_81xng")
 metadata/_edit_lock_ = true
 
 [node name="Background" type="Sprite2D" parent="." unique_id=769791278]

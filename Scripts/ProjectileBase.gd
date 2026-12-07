@@ -19,9 +19,9 @@ func _border_collision(body: StaticBody2D) -> void:
 	hit_enemies.clear()
 	if (warps > 0):
 		if Borders.slice(4, 8).has(body):
-			position.x = get_viewport_rect().size.x - position.x
+			position.x = 1280 - position.x
 		else:
-			position.y = get_viewport_rect().size.y - position.y
+			position.y = 720 - position.y
 		warps -= 1
 	elif (bounces > 0):
 		if Borders.slice(4, 8).has(body):
@@ -31,6 +31,7 @@ func _border_collision(body: StaticBody2D) -> void:
 		bounces -= 1
 	else:
 		queue_free()
+		return
 
 func _enemy_collision(body: Enemy) -> void:
 	body.health -= dmg

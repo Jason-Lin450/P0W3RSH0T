@@ -8,16 +8,22 @@ extends CanvasLayer
 @onready var PowerIcon := $PowerIcon
 @onready var MapIcon := $MapIcon
 @onready var ModsIcon := $ModsIcon
+@onready var BlackScreen := $BlackScreen
 var current_enemy: CharacterBody2D = null
 
 func _ready() -> void:
 	PlayerHealthBar.value = Player.health * 100 / Player.max_health
 	PlayerHealth.text = str(PlayerHealthBar.value)
-	#PlayerHealthBar.position = Vector2(16, 16)
-	#EnemyHealthBar.position = Vector2(216, 64)
-	#PowerIcon.position = Vector2(24, 448)
-	#MapIcon.position = Vector2(24, 400)
-	#ModsIcon.position = Vector2(24, 352)
+	BlackScreen.modulate.a = 0
+	BlackScreen.visible = true
+
+func fade_to_black(duration: float = 1.0):
+	var tween = create_tween()
+	tween.tween_property(BlackScreen, "modulate:a", 1.0, duration)
+
+func fade_from_black(duration: float = 1.0):
+	var tween = create_tween()
+	tween.tween_property(BlackScreen, "modulate:a", 0, duration)
 
 func _process(delta: float) -> void:
 	PlayerHealthBar.value = Player.health

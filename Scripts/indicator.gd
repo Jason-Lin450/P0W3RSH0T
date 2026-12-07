@@ -1,12 +1,6 @@
 extends Marker2D
 
 @onready var IndicatorSprite := $IndicatorSprite
-
-func _ready() -> void:
-	pass
-
-func _process(delta: float) -> void:
-	pass
 	
 func _spawn_enemy(body: Node2D, time: float):
 	IndicatorSprite.texture = body.sprite.texture
