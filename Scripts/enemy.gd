@@ -1,8 +1,8 @@
 extends CharacterBody2D
 class_name Enemy
 
-@onready var Player := get_tree().get_first_node_in_group("player")
-@onready var HB := $EnemyHB
+@onready var player := get_tree().get_first_node_in_group("player")
+@onready var hb := $EnemyHB
 @onready var sprite := $EnemySprite
 @onready var knockback
 @onready var knockback_dampen
@@ -21,14 +21,14 @@ func _ready() -> void:
 	for i in 4:
 		set_collision_mask_value(i + 1, true)
 
-func _process_knockback(delta: float):
+func process_knockback(delta: float):
 	knockback = knockback.move_toward(Vector2.ZERO, knockback_dampen * delta)
 	if (knockback.x < 0.1 && knockback.x > -0.1):
 		knockback.x = 0
 	if (knockback.y < 0.1 && knockback.y > -0.1):
 		knockback.y = 0
 
-func _move_towards(body: Node2D):
+func move_towards(body: Node2D):
 	look_at(body.global_position)
 	velocity = transform.x * speed + knockback
 	move_and_slide()
@@ -40,22 +40,22 @@ func _move_towards(body: Node2D):
 		var offset = global_position - enemy.global_position
 		var dist = offset.length()
 		var min_dist = 0
-		if (HB.shape is CircleShape2D and enemy.HB.shape is CircleShape2D):
-			min_dist = HB.shape.radius + enemy.HB.shape.radius
-		elif (HB.shape is CircleShape2D and enemy.HB.shape is RectangleShape2D):
-			min_dist = HB.shape.radius + enemy.HB.shape.size.x * 0.5
-		elif (HB.shape is RectangleShape2D and enemy.HB.shape is CircleShape2D):
-			min_dist = HB.shape.size.x * 0.5 + enemy.HB.shape.radius
-		elif (HB.shape is RectangleShape2D and enemy.HB.shape is RectangleShape2D):
-			min_dist = HB.shape.size.x * 0.5 + enemy.HB.shape.size.x * 0.5
+		if (hb.shape is CircleShape2D and enemy.hb.shape is CircleShape2D):
+			min_dist = hb.shape.radius + enemy.hb.shape.radius
+		elif (hb.shape is CircleShape2D and enemy.hb.shape is RectangleShape2D):
+			min_dist = hb.shape.radius + enemy.hb.shape.size.x * 0.5
+		elif (hb.shape is RectangleShape2D and enemy.hb.shape is CircleShape2D):
+			min_dist = hb.shape.size.x * 0.5 + enemy.hb.shape.radius
+		elif (hb.shape is RectangleShape2D and enemy.hb.shape is RectangleShape2D):
+			min_dist = hb.shape.size.x * 0.5 + enemy.hb.shape.size.x * 0.5
 		if dist < min_dist and dist > 0:
 			push += offset.normalized() * (min_dist - dist)
 
 	global_position += push * 0.1
 
-func _process_collision():
+func process_collision():
 	for i in get_slide_collision_count():
-		if get_slide_collision_count() > 0 && get_slide_collision(i).get_collider() == Player:
+		if get_slide_collision_count() > 0 && get_slide_collision(i).get_collider() == player:
 			queue_free()
-			Player.health -= dmg
+			player.health -= dmg
 			return

@@ -3,8 +3,8 @@ extends CharacterBody2D
 signal shoot(pos, ang)
 signal subshoot(pos, ang)
 
-@onready var ProjectileTimer := $ProjectileTimer
-@onready var SubProjectileTimer := $SubProjectileTimer
+@onready var projectile_timer := $ProjectileTimer
+@onready var sub_projectile_timer := $SubProjectileTimer
 
 var rng := RandomNumberGenerator.new()
 var auto_fire : bool = false
@@ -35,8 +35,8 @@ var sub_ricochets = 0
 var sub_warps = 0
 
 func _ready() -> void:
-	ProjectileTimer.wait_time = 1.0 / firerate
-	SubProjectileTimer.wait_time = 1.0 / sub_firerate
+	projectile_timer.wait_time = 1.0 / firerate
+	sub_projectile_timer.wait_time = 1.0 / sub_firerate
 
 func _physics_process(delta: float) -> void:
 	look_at(get_global_mouse_position())
@@ -49,13 +49,13 @@ func _physics_process(delta: float) -> void:
 		auto_fire = !auto_fire
 	
 	#main wep
-	if (Input.is_action_pressed("shoot") or auto_fire) and ProjectileTimer.is_stopped():
+	if (Input.is_action_pressed("shoot") or auto_fire) and projectile_timer.is_stopped():
 		for i in projectiles:
 			shoot.emit(position, rotation_degrees + rng.randi_range(-spread / 2, spread / 2))
-			ProjectileTimer.start()
+			projectile_timer.start()
 
 	#sub wep
-	if (Input.is_action_pressed("subshoot") or auto_fire) and SubProjectileTimer.is_stopped():
+	if (Input.is_action_pressed("subshoot") or auto_fire) and sub_projectile_timer.is_stopped():
 		for i in sub_projectiles:
 			subshoot.emit(position, rotation_degrees + rng.randi_range(-sub_spread / 2, sub_spread / 2))
-			SubProjectileTimer.start()
+			sub_projectile_timer.start()

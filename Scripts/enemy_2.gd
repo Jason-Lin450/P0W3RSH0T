@@ -15,6 +15,6 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	
-	_move_towards(Player)
-	_process_collision()
-	_process_knockback(delta)
+	move_towards(player)
+	process_collision()
+	process_knockback(delta)

@@ -20,11 +20,13 @@ config/icon="res://Assets/icon.svg"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [global_group]
 
 player=""
 levelui=""
+enemy=""
 borders=""
 enemies=""
 
