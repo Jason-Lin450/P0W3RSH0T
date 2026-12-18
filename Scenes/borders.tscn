@@ -28,7 +28,7 @@ shape = SubResource("RectangleShape2D_j6gam")
 metadata/_edit_lock_ = true
 
 [node name="TopBorderLeftSprite" type="Sprite2D" parent="TopBorderLeft/TopBorderLeftHB" unique_id=46770034]
-position = Vector2(5.531311e-05, 8.412826e-12)
+position = Vector2(6.1035156e-05, 0)
 rotation = -3.1415925
 scale = Vector2(455.99988, 8)
 texture = SubResource("CanvasTexture_qk2o7")
@@ -48,7 +48,7 @@ metadata/_edit_lock_ = true
 
 [node name="TopBorderRightSprite" type="Sprite2D" parent="TopBorderRight/TopBorderRightHB" unique_id=1374579222]
 rotation = -3.1415925
-scale = Vector2(456, 8.001)
+scale = Vector2(455.99997, 8.000999)
 texture = SubResource("CanvasTexture_j6gam")
 metadata/_edit_lock_ = true
 

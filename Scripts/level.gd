@@ -1,39 +1,10 @@
 extends Node2D
 
-@onready var Levels = [
-	[
-		SpawnInfo.new({
-			"time": 0,
-			"scene": preload("res://Scenes/enemy_1.tscn"),
-			"position": Vector2(780, 360)
-		}),
-		#SpawnInfo.new({
-			#"time": 5,
-			#"scene": preload("res://Scenes/enemy_1.tscn"),
-			#"position": Vector2(960, 540),
-			#"reflect_x": true,
-			#"reflect_y": true
-		#}),
-		#SpawnInfo.new({
-			#"time": 7,
-			#"amount": 4,
-			#"delay": 0.1,
-			#"scene": preload("res://Scenes/enemy_1.tscn"),
-			#"position": Vector2(960, 540),
-			#"offset_y": -120
-		#}),
-		#SpawnInfo.new({
-			#"time": 9,
-			#"amount": 3,
-			#"delay": 0.5,
-			#"scene": preload("res://Scenes/enemy_2.tscn"),
-			#"position": Vector2(640, 360),
-			#"random_radius": 100
-		#})
-	] as Array[SpawnInfo]]
+@onready var levels = $Levels.levels
 @onready var player := $Player
 @onready var player_hb := $Player/PlayerHB
-@onready var border := $Borders
+@onready var borders := $Borders
+@onready var exits := $Exits
 @onready var top_border_left := $Borders/TopBorderLeft
 @onready var top_border_right := $Borders/TopBorderRight
 @onready var bottom_border_left := $Borders/BottomBorderLeft
@@ -55,204 +26,132 @@ extends Node2D
 @onready var enemies := $Enemies
 @onready var indicators := $Indicators
 @onready var enemy_timer := $EnemyTimer
-@onready var spawns: Array[SpawnInfo] = Levels.pick_random()
+@onready var level_ui := $LevelUI
+var spawns
 var projectile_scene := preload("res://Scenes/projectile.tscn")
 var sub_projectile_scene := preload("res://Scenes/sub_projectile.tscn")
 var indicator_scene := preload("res://Scenes/indicator.tscn")
+var map_scene := preload("res://Scenes/map.tscn")
 var rng := RandomNumberGenerator.new()
 var indicator_time = 2
 
 func _ready() -> void:
-	rng.randomize()
-	player.process_mode = Node.PROCESS_MODE_DISABLED
 	enemies.child_exiting_tree.connect(_on_enemy_removed)
+	player.shoot.connect(on_player_shoot)
+	player.subshoot.connect(on_player_sub_shoot)
+	reset()
+
+func reset() -> void:
+	level_ui.fade_from_black()
+	spawns = levels.duplicate(true).pick_random()
+	enemy_timer.stop()
+	player.auto_fire = false
+	borders.reset_borders()
+	for projectile in projectiles.get_children():
+		projectile.queue_free()
+	for sub_projectile in sub_projectiles.get_children():
+		sub_projectile.queue_free()
+	for enemy in enemies.get_children():
+		enemy.queue_free()
+	for indicator in indicators.get_children():
+		indicator.queue_free()
+	rng.randomize()
+	
+	player.rotation = 0
+	player.process_mode = Node.PROCESS_MODE_DISABLED
 	
 	_entry("left")
 	await get_tree().create_timer(2.5).timeout
+	
 	player.process_mode = Node.PROCESS_MODE_ALWAYS
-	
-	player.shoot.connect(on_player_shoot)
-	player.subshoot.connect(on_player_sub_shoot)
-	
 	enemy_timer.start(spawns[0].time)
+
+func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("map"):
+		get_tree().change_scene_to_packed(map_scene)
 
 func _entry(dir: String) -> void:
 	var radius = player_hb.shape.radius * player.scale.x
 	var tween = create_tween()
-	if (dir == "left"):
-		_move_borders(
-			left_border_top, 
-			left_border_bottom, 
-			"position:y", 
-			left_border_top.position.y - radius * 2, 
-			left_border_bottom.position.y + radius * 2,
-			2, 
-			Tween.TRANS_BOUNCE, 
-			Tween.EASE_OUT)
-		player.position = Vector2(-player_hb.shape.radius, 360)
-		tween.tween_property(
-			player, 
-			"position:x", 
-			player.position.x + 260 + radius, 
-			2
-			).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		await tween.finished
-		_move_borders(
-			left_border_top, 
-			left_border_bottom, 
-			"position:y", 
-			left_border_top.position.y + radius * 2, 
-			left_border_bottom.position.y - radius * 2, 
-			0.5, 
-			Tween.TRANS_SINE, 
-			Tween.EASE_OUT)
-	elif (dir == "right"):
-		_move_borders(
-			right_border_top, 
-			right_border_bottom, 
-			"position:y", 
-			right_border_top.position.y - radius * 2, 
-			right_border_bottom.position.y + radius * 2,
-			2, 
-			Tween.TRANS_BOUNCE, 
-			Tween.EASE_OUT)
-		player.position = Vector2(1280 + player_hb.shape.radius, 360)
-		tween.tween_property(
-			player, 
-			"position:x", 
-			player.position.x - 260 - radius, 
-			2
-			).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		await tween.finished
-		_move_borders(
-			right_border_top, 
-			right_border_bottom, 
-			"position:y", 
-			right_border_top.position.y + radius * 2, 
-			right_border_bottom.position.y - radius * 2, 
-			0.5, 
-			Tween.TRANS_SINE, 
-			Tween.EASE_OUT)
-	elif (dir == "up"):
-		_move_borders(
-			top_border_left, 
-			top_border_right, 
-			"position:x", 
-			top_border_left.position.x - radius * 2, 
-			top_border_right.position.x + radius * 2,
-			2, 
-			Tween.TRANS_BOUNCE, 
-			Tween.EASE_OUT)
-		player.position = Vector2(640, -player_hb.shape.radius - 160)
-		tween.tween_property(
-			player, 
-			"position:y", 
-			player.position.y + 260 + radius, 
-			2
-			).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		await tween.finished
-		_move_borders(
-			top_border_left, 
-			top_border_left, 
-			"position:x", 
-			top_border_left.position.x + radius * 2, 
-			top_border_right.position.x - radius * 2, 
-			0.5, 
-			Tween.TRANS_SINE, 
-			Tween.EASE_OUT)
-	elif (dir == "down"):
-		_move_borders(
-			bottom_border_left, 
-			bottom_border_right, 
-			"position:x", 
-			bottom_border_left.position.x - radius * 2, 
-			bottom_border_right.position.x + radius * 2,
-			2, 
-			Tween.TRANS_BOUNCE, 
-			Tween.EASE_OUT)
-		player.position = Vector2(640, 880 + player_hb.shape.radius)
-		tween.tween_property(
-			player, 
-			"position:y", 
-			player.position.y - 260 - radius, 
-			2
-			).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		await tween.finished
-		_move_borders(
-			bottom_border_left, 
-			bottom_border_right, 
-			"position:x", 
-			bottom_border_left.position.x + radius * 2, 
-			bottom_border_right.position.x - radius * 2, 
-			0.5, 
-			Tween.TRANS_SINE, 
-			Tween.EASE_OUT)
-
-func _exit(dir: String) -> void:
-	if (dir == "left"):
-		_move_borders(
-		left_border_top, 
-		left_border_bottom, 
-		"rotation_degrees", 
-		90, 
-		-90, 
+	var border_1: Node2D
+	var border_2: Node2D
+	var property: String
+	var dist1: float
+	var dist2: float
+	var player_position: Vector2
+	var player_property: String
+	var player_dist: float
+	var back1: float
+	var back2: float
+	if (dir == "left" or dir == "right"):
+		if (dir == "left"):
+			border_1 = left_border_top
+			border_2 = left_border_bottom
+			player_position = Vector2(-player_hb.shape.radius, 360)
+			player_dist = player_position.x + 260 + radius
+		elif (dir == "right"):
+			border_1 = right_border_top
+			border_2 = right_border_bottom
+			player_position = Vector2(1280 + player_hb.shape.radius, 360)
+			player_dist = player_position.x - 260 - radius
+		property = "position:y"
+		dist1 = border_1.position.y - radius * 2
+		dist2 = border_2.position.y + radius * 2
+		player_property = "position:x"
+		back1 = border_1.position.y
+		back2 = border_2.position.y
+	elif (dir == "up" or dir == "down"):
+		if (dir == "up"):
+			border_1 = top_border_left
+			border_2 = top_border_right
+			player_position = Vector2(640, -player_hb.shape.radius - 160)
+			player_dist = player_position.y + 260 + radius
+		elif (dir == "down"):
+			border_1 = bottom_border_left
+			border_2 = bottom_border_right
+			player_position = Vector2(640, 880 + player_hb.shape.radius)
+			player_dist = player_position.y - 260 - radius
+		property = "position:x"
+		dist1 = border_1.position.x - radius * 2
+		dist2 = border_2.position.x + radius * 2
+		player_property = "position:y"
+		back1 = border_1.position.x
+		back2 = border_2.position.x
+	borders._move_borders(
+		border_1, 
+		border_2, 
+		property, 
+		dist1, 
+		dist2,
 		2, 
-		Tween.TRANS_SINE, 
-		Tween.EASE_OUT)
-	elif (dir == "right"):
-		_move_borders(
-		right_border_top, 
-		right_border_bottom, 
-		"rotation_degrees", 
-		-90, 
-		90, 
-		2, 
-		Tween.TRANS_SINE, 
-		Tween.EASE_OUT)
-	elif (dir == "up"):
-		_move_borders(
-		top_border_left, 
-		top_border_right, 
-		"rotation_degrees", 
-		-90, 
-		90, 
-		2, 
-		Tween.TRANS_SINE, 
-		Tween.EASE_OUT)
-	elif (dir == "down"):
-		_move_borders(
-		bottom_border_left, 
-		bottom_border_right, 
-		"rotation_degrees", 
-		90, 
-		-90, 
-		2, 
-		Tween.TRANS_SINE, 
-		Tween.EASE_OUT)
-
-func _move_borders(
-	border_1: Node2D, 
-	border_2: Node2D, 
-	property: String,
-	dist1: float, 
-	dist2: float,
-	time: float, 
-	trans: Tween.TransitionType, 
-	ease: Tween.EaseType
-	) -> void:
-	var tween = create_tween().set_parallel(true)
+		Tween.TRANS_BOUNCE, 
+		Tween.EASE_OUT
+		)
+	player.position = player_position
 	tween.tween_property(
-		border_1, property, dist1, time
-		).set_trans(trans).set_ease(ease)
-	tween.tween_property(
-		border_2, property, dist2, time
-		).set_trans(trans).set_ease(ease)
+		player, 
+		player_property, 
+		player_dist, 
+		2
+		).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await tween.finished
+	borders._move_borders(
+		border_1, 
+		border_2, 
+		property, 
+		back1, 
+		back2, 
+		0.5, 
+		Tween.TRANS_SINE, 
+		Tween.EASE_OUT
+		)
 
 func _on_enemy_timer_timeout() -> void:
 	_spawn_wave(spawns[0])
 	spawns.pop_front()
 	if !spawns.is_empty():
 		enemy_timer.start(spawns[0].time)
+	exits.is_resetting = false
 
 func on_player_shoot(pos, ang) -> void:
 	var projectile = projectile_scene.instantiate()
@@ -323,4 +222,4 @@ func _spawn_indicator(
 
 func _on_enemy_removed(_enemy) -> void:
 	if enemies.get_child_count() == 1 and spawns.is_empty():
-		_exit("down")
+		borders._exit("right")

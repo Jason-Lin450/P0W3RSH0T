@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://r366nixtx2wo"]
+
+[ext_resource type="Script" uid="uid://sd3sitixdtnh" path="res://Scenes/map.gd" id="1_26yhd"]
+[ext_resource type="Texture2D" uid="uid://bt7vo3s7ktdns" path="res://Assets/SubProjectileSprite.png" id="1_ci6au"]
+
+[node name="Map" type="ScrollContainer" unique_id=2083871150]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_26yhd")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1707871720]
+custom_minimum_size = Vector2(10000, 10000)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("1_ci6au")

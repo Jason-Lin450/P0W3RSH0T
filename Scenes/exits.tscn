@@ -1,0 +1,92 @@
+[gd_scene format=3 uid="uid://bjn64k710jo67"]
+
+[ext_resource type="Script" uid="uid://co6l4ulia5skl" path="res://Scripts/exits.gd" id="1_fwo80"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j6gam"]
+size = Vector2(640, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_04m2e"]
+size = Vector2(16, 360)
+
+[node name="Exits" type="Node2D" unique_id=1024539010]
+script = ExtResource("1_fwo80")
+metadata/_edit_lock_ = true
+
+[node name="TopLeft" type="Area2D" parent="." unique_id=1684538177]
+metadata/_edit_lock_ = true
+
+[node name="HB" type="CollisionShape2D" parent="TopLeft" unique_id=489086171]
+position = Vector2(320, -8)
+shape = SubResource("RectangleShape2D_j6gam")
+metadata/_edit_lock_ = true
+
+[node name="TopRight" type="Area2D" parent="." unique_id=1714409655]
+position = Vector2(640, 0)
+metadata/_edit_lock_ = true
+
+[node name="HB" type="CollisionShape2D" parent="TopRight" unique_id=890742360]
+position = Vector2(320, -8)
+shape = SubResource("RectangleShape2D_j6gam")
+metadata/_edit_lock_ = true
+
+[node name="BottomLeft" type="Area2D" parent="." unique_id=476220517]
+position = Vector2(0, 736)
+metadata/_edit_lock_ = true
+
+[node name="HB" type="CollisionShape2D" parent="BottomLeft" unique_id=71289619]
+position = Vector2(320, -8)
+shape = SubResource("RectangleShape2D_j6gam")
+metadata/_edit_lock_ = true
+
+[node name="BottomRight" type="Area2D" parent="." unique_id=905123512]
+position = Vector2(640, 736)
+metadata/_edit_lock_ = true
+
+[node name="HB" type="CollisionShape2D" parent="BottomRight" unique_id=1951140729]
+position = Vector2(320, -8)
+shape = SubResource("RectangleShape2D_j6gam")
+metadata/_edit_lock_ = true
+
+[node name="LeftTop" type="Area2D" parent="." unique_id=1947522088]
+metadata/_edit_lock_ = true
+
+[node name="HB" type="CollisionShape2D" parent="LeftTop" unique_id=228329394]
+position = Vector2(-8, 180)
+shape = SubResource("RectangleShape2D_04m2e")
+metadata/_edit_lock_ = true
+
+[node name="LeftBottom" type="Area2D" parent="." unique_id=1213614949]
+position = Vector2(0, 360)
+metadata/_edit_lock_ = true
+
+[node name="HB" type="CollisionShape2D" parent="LeftBottom" unique_id=901845972]
+position = Vector2(-8, 180)
+shape = SubResource("RectangleShape2D_04m2e")
+metadata/_edit_lock_ = true
+
+[node name="RightTop" type="Area2D" parent="." unique_id=1319135734]
+position = Vector2(1296, 0)
+metadata/_edit_lock_ = true
+
+[node name="HB" type="CollisionShape2D" parent="RightTop" unique_id=698723338]
+position = Vector2(-8, 180)
+shape = SubResource("RectangleShape2D_04m2e")
+metadata/_edit_lock_ = true
+
+[node name="RightBottom" type="Area2D" parent="." unique_id=582745420]
+position = Vector2(1296, 360)
+metadata/_edit_lock_ = true
+
+[node name="HB" type="CollisionShape2D" parent="RightBottom" unique_id=287182656]
+position = Vector2(-8, 180)
+shape = SubResource("RectangleShape2D_04m2e")
+metadata/_edit_lock_ = true
+
+[connection signal="body_entered" from="TopLeft" to="." method="_on_top_left_body_entered"]
+[connection signal="body_entered" from="TopRight" to="." method="_on_top_right_body_entered"]
+[connection signal="body_entered" from="BottomLeft" to="." method="_on_bottom_left_body_entered"]
+[connection signal="body_entered" from="BottomRight" to="." method="_on_bottom_right_body_entered"]
+[connection signal="body_entered" from="LeftTop" to="." method="_on_left_top_body_entered"]
+[connection signal="body_entered" from="LeftBottom" to="." method="_on_left_bottom_body_entered"]
+[connection signal="body_entered" from="RightTop" to="." method="_on_right_top_body_entered"]
+[connection signal="body_entered" from="RightBottom" to="." method="_on_right_bottom_body_entered"]

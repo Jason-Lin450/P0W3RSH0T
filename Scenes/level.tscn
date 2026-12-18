@@ -2,14 +2,19 @@
 
 [ext_resource type="Script" uid="uid://7qt8yawbqu03" path="res://Scripts/level.gd" id="1_81xng"]
 [ext_resource type="PackedScene" uid="uid://bo4opnevbgyhh" path="res://Scenes/player.tscn" id="1_k5f4k"]
+[ext_resource type="Script" uid="uid://p0y6584k7sv6" path="res://Scenes/levels.gd" id="2_0f350"]
 [ext_resource type="PackedScene" uid="uid://dpesq5smo2ln2" path="res://Scenes/borders.tscn" id="2_6phgx"]
 [ext_resource type="PackedScene" uid="uid://bfrx8tmam0yrp" path="res://Scenes/level_ui.tscn" id="4_81xng"]
+[ext_resource type="PackedScene" uid="uid://bjn64k710jo67" path="res://Scenes/exits.tscn" id="4_wqkje"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_qk2o7"]
 
 [node name="Level" type="Node2D" unique_id=1621707310]
 script = ExtResource("1_81xng")
 metadata/_edit_lock_ = true
+
+[node name="Levels" type="Node" parent="." unique_id=1266962481]
+script = ExtResource("2_0f350")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=769791278]
 visible = false
@@ -22,6 +27,8 @@ metadata/_edit_lock_ = true
 position = Vector2(328, 168)
 
 [node name="Borders" parent="." unique_id=242374955 instance=ExtResource("2_6phgx")]
+
+[node name="Exits" parent="." unique_id=1024539010 instance=ExtResource("4_wqkje")]
 
 [node name="Projectiles" type="Node2D" parent="." unique_id=208501109]
 metadata/_edit_lock_ = true
