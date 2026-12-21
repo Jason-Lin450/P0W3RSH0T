@@ -28,6 +28,7 @@ extends Node2D
 @onready var enemy_timer := $EnemyTimer
 @onready var level_ui := $LevelUI
 var spawns
+var map : Node
 var projectile_scene := preload("res://Scenes/projectile.tscn")
 var sub_projectile_scene := preload("res://Scenes/sub_projectile.tscn")
 var indicator_scene := preload("res://Scenes/indicator.tscn")
@@ -36,6 +37,9 @@ var rng := RandomNumberGenerator.new()
 var indicator_time = 2
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for child in get_children():
+		child.process_mode = Node.PROCESS_MODE_PAUSABLE
 	enemies.child_exiting_tree.connect(_on_enemy_removed)
 	player.shoot.connect(on_player_shoot)
 	player.subshoot.connect(on_player_sub_shoot)
@@ -61,14 +65,21 @@ func reset() -> void:
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	
 	_entry("left")
-	await get_tree().create_timer(2.5).timeout
+	await get_tree().create_timer(2.5, false).timeout
 	
-	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	enemy_timer.start(spawns[0].time)
 
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("map"):
-		get_tree().change_scene_to_packed(map_scene)
+		if is_instance_valid(map):
+			map.queue_free()
+			map = null
+			get_tree().paused = false
+		else:
+			map = map_scene.instantiate()
+			add_child(map)
+			get_tree().paused = true
 
 func _entry(dir: String) -> void:
 	var radius = player_hb.shape.radius * player.scale.x
@@ -83,6 +94,7 @@ func _entry(dir: String) -> void:
 	var player_dist: float
 	var back1: float
 	var back2: float
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	if (dir == "left" or dir == "right"):
 		if (dir == "left"):
 			border_1 = left_border_top
@@ -172,7 +184,7 @@ func _spawn_wave(s: SpawnInfo) -> void:
 			scene = s.scenes[i]
 		_spawn_indicator(scene, _spawn_position(s, i), s.reflect_x, s.reflect_y, s.mirror)
 		if s.delay > 0:
-			await get_tree().create_timer(s.delay).timeout
+			await get_tree().create_timer(s.delay, false).timeout
 
 func _spawn_position(s: SpawnInfo, i: int) -> Vector2:
 	if !s.scenes.is_empty():

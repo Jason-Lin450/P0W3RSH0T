@@ -34,5 +34,5 @@ func _reset(body: Node2D):
 			return
 		is_resetting = true
 		level_ui.fade_to_black()
-		await get_tree().create_timer(1.0).timeout
+		await get_tree().create_timer(1.0, false).timeout
 		level.reset.call_deferred()

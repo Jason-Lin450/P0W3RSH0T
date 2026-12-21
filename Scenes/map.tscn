@@ -1,18 +1,69 @@
 [gd_scene format=3 uid="uid://r366nixtx2wo"]
 
-[ext_resource type="Script" uid="uid://sd3sitixdtnh" path="res://Scenes/map.gd" id="1_26yhd"]
 [ext_resource type="Texture2D" uid="uid://bt7vo3s7ktdns" path="res://Assets/SubProjectileSprite.png" id="1_ci6au"]
 
-[node name="Map" type="ScrollContainer" unique_id=2083871150]
+[sub_resource type="GDScript" id="GDScript_ci6au"]
+script/source = "extends CanvasLayer
+
+@onready var scroll_container := $ScrollContainer
+var _drag_button: MouseButton = MOUSE_BUTTON_LEFT
+var _hold_stop_time: float = 0.08
+var _is_dragging: bool = false
+var _still_timer: float = 0.0
+var _horizontal_velocity = 0
+var _vertical_velocity = 0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	scroll_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+
+func _process(delta: float) -> void:
+	if _is_dragging:
+		_still_timer += delta
+		if _still_timer >= _hold_stop_time:
+			_horizontal_velocity = 0
+			_vertical_velocity = 0
+	else:
+			scroll_container.scroll_horizontal -= _horizontal_velocity
+			scroll_container.scroll_vertical -= _vertical_velocity
+			_horizontal_velocity *= 0.9
+			_vertical_velocity *= 0.9
+			if abs(_horizontal_velocity) <= 1.0:
+				_horizontal_velocity = 0
+			if abs(_vertical_velocity) <= 1.0:
+				_vertical_velocity = 0
+
+func _on_scroll_container_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == _drag_button:
+		_is_dragging = event.pressed
+		if _is_dragging:
+			_still_timer = 0.0
+			_horizontal_velocity = 0
+			_vertical_velocity = 0
+	elif event is InputEventMouseMotion and _is_dragging:
+		_still_timer = 0.0
+		scroll_container.scroll_horizontal -= int(event.relative.x)
+		scroll_container.scroll_vertical -= int(event.relative.y)
+		_horizontal_velocity = int(event.relative.x)
+		_vertical_velocity = int(event.relative.y)
+"
+
+[node name="MapUI" type="CanvasLayer" unique_id=587106950]
+script = SubResource("GDScript_ci6au")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=2083871150]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_26yhd")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1707871720]
+[node name="TextureRect" type="TextureRect" parent="ScrollContainer" unique_id=1707871720]
+visible = false
 custom_minimum_size = Vector2(10000, 10000)
 layout_mode = 2
 size_flags_horizontal = 4
 texture = ExtResource("1_ci6au")
+
+[connection signal="gui_input" from="ScrollContainer" to="." method="_on_scroll_container_gui_input"]

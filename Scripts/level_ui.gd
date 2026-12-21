@@ -19,10 +19,12 @@ func _ready() -> void:
 
 func fade_to_black(duration: float = 1.0):
 	var tween = create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	tween.tween_property(black_screen, "modulate:a", 1.0, duration)
 
 func fade_from_black(duration: float = 1.0):
 	var tween = create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	tween.tween_property(black_screen, "modulate:a", 0, duration)
 
 func _process(delta: float) -> void:
