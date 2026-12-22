@@ -4,6 +4,9 @@ class_name Enemy
 @onready var player := get_tree().get_first_node_in_group("player")
 @onready var hb := $EnemyHB
 @onready var sprite := $EnemySprite
+@onready var health_scale = $"../..".enemy_health_scale
+@onready var damage_scale = $"../..".enemy_damage_scale
+@onready var speed_scale = $"../..".enemy_speed_scale
 @onready var knockback
 @onready var knockback_dampen
 @onready var speed

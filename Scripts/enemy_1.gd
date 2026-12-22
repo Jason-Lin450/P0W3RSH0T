@@ -4,10 +4,10 @@ func _ready() -> void:
 	super()
 	knockback = Vector2(0, 0)
 	knockback_dampen = 1000.0
-	speed = 100.0
-	health = 3.0
-	maxhealth = 3.0
-	dmg = 1.0
+	speed = 100.0 * speed_scale
+	health = 3.0 * health_scale
+	maxhealth = 3.0 * health_scale
+	dmg = 1.0 * damage_scale
 
 func _physics_process(delta: float) -> void:
 	if (health <= 0):

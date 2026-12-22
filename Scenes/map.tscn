@@ -6,6 +6,7 @@
 script/source = "extends CanvasLayer
 
 @onready var scroll_container := $ScrollContainer
+@onready var background := $ScrollContainer/Background
 var _drag_button: MouseButton = MOUSE_BUTTON_LEFT
 var _hold_stop_time: float = 0.08
 var _is_dragging: bool = false
@@ -17,6 +18,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
 	scroll_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	scroll_container.scroll_horizontal = background.size.x / 2.0 - 640
+	scroll_container.scroll_vertical = background.size.y / 2.0 - 360
 
 func _process(delta: float) -> void:
 	if _is_dragging:
@@ -59,8 +62,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="TextureRect" type="TextureRect" parent="ScrollContainer" unique_id=1707871720]
-visible = false
+[node name="Background" type="TextureRect" parent="ScrollContainer" unique_id=1707871720]
 custom_minimum_size = Vector2(10000, 10000)
 layout_mode = 2
 size_flags_horizontal = 4

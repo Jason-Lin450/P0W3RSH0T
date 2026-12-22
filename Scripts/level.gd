@@ -27,13 +27,18 @@ extends Node2D
 @onready var indicators := $Indicators
 @onready var enemy_timer := $EnemyTimer
 @onready var level_ui := $LevelUI
-var spawns
-var map : Node
+
 var projectile_scene := preload("res://Scenes/projectile.tscn")
 var sub_projectile_scene := preload("res://Scenes/sub_projectile.tscn")
 var indicator_scene := preload("res://Scenes/indicator.tscn")
 var map_scene := preload("res://Scenes/map.tscn")
+
+var spawns
+var map : Node
 var rng := RandomNumberGenerator.new()
+var enemy_health_scale = 1
+var enemy_damage_scale = 1
+var enemy_speed_scale = 1
 var indicator_time = 2
 
 func _ready() -> void:
@@ -234,4 +239,9 @@ func _spawn_indicator(
 
 func _on_enemy_removed(_enemy) -> void:
 	if enemies.get_child_count() == 1 and spawns.is_empty():
+		if (exits.is_resetting == true):
+			return
 		borders._exit("right")
+		enemy_health_scale *= 1.1
+		enemy_damage_scale *= 1.1
+		enemy_speed_scale *= 1.1
