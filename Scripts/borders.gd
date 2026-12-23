@@ -8,6 +8,10 @@ extends Node2D
 @onready var left_border_bottom := $LeftBorderBottom
 @onready var right_border_top := $RightBorderTop
 @onready var right_border_bottom := $RightBorderBottom
+@onready var top_bumper := $TopBumper
+@onready var bottom_bumper := $BottomBumper
+@onready var left_bumper := $LeftBumper
+@onready var right_bumper := $RightBumper
 @onready var top_border_left_position = top_border_left.position
 @onready var top_border_right_position = top_border_right.position
 @onready var bottom_border_left_position = bottom_border_left.position
@@ -24,6 +28,9 @@ extends Node2D
 @onready var left_border_bottom_rotation = left_border_bottom.rotation
 @onready var right_border_top_rotation = right_border_top.rotation
 @onready var right_border_bottom_rotation = right_border_bottom.rotation
+
+func _ready() -> void:
+	pass
 
 func _move_borders(
 	border_1: Node2D, 

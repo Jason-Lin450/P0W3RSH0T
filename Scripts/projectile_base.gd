@@ -1,10 +1,10 @@
 extends Area2D
 class_name ProjectileBase
 
-@onready var level_ui := get_tree().get_first_node_in_group("levelui")
-@onready var player := get_tree().get_first_node_in_group("player")
-@onready var borders := get_tree().get_nodes_in_group("borders")
-@onready var enemies := get_tree().get_nodes_in_group("enemies")
+@onready var level_ui := $"../../LevelUI"
+@onready var player := $"../../Player"
+@onready var borders := $"../../Borders".get_children()
+@onready var enemies := $"../../Enemies".get_children()
 var rng := RandomNumberGenerator.new()
 var hit_enemies: Array[Node2D] = []
 var speed

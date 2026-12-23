@@ -14,7 +14,7 @@ func _physics_process(delta: float) -> void:
 	position += global_transform.x.normalized() * speed * delta
 
 func _on_body_entered(body: Node2D) -> void:
-	if body.is_in_group('borders'):
+	if borders.has(body):
 		border_collision(body)
-	elif body.is_in_group("enemies") and !hit_enemies.has(body):
+	elif enemies.has(body) and !hit_enemies.has(body):
 		enemy_collision(body)

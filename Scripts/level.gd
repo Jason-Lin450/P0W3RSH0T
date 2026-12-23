@@ -13,14 +13,14 @@ extends Node2D
 @onready var left_border_bottom := $Borders/LeftBorderBottom
 @onready var right_border_top := $Borders/RightBorderTop
 @onready var right_border_bottom := $Borders/RightBorderBottom
-@onready var top_border_left_hb := $Borders/TopBorderLeft/TopBorderLeftHB
-@onready var top_border_right_hb := $Borders/TopBorderRight/TopBorderRightHB
-@onready var bottom_border_left_hb := $Borders/BottomBorderLeft/BottomBorderLeftHB
-@onready var bottom_border_right_hb := $Borders/BottomBorderRight/BottomBorderRightHB
-@onready var left_border_top_hb := $Borders/LeftBorderTop/LeftBorderTopHB
-@onready var left_border_bottom_hb := $Borders/LeftBorderBottom/LeftBorderBottomHB
-@onready var right_border_top_hb := $Borders/RightBorderTop/RightBorderTopHB
-@onready var right_border_bottom_hb := $Borders/RightBorderBottom/RightBorderBottomHB
+@onready var top_border_left_hb := $Borders/TopBorderLeft/HB
+@onready var top_border_right_hb := $Borders/TopBorderRight/HB
+@onready var bottom_border_left_hb := $Borders/BottomBorderLeft/HB
+@onready var bottom_border_right_hb := $Borders/BottomBorderRight/HB
+@onready var left_border_top_hb := $Borders/LeftBorderTop/HB
+@onready var left_border_bottom_hb := $Borders/LeftBorderBottom/HB
+@onready var right_border_top_hb := $Borders/RightBorderTop/HB
+@onready var right_border_bottom_hb := $Borders/RightBorderBottom/HB
 @onready var projectiles := $Projectiles
 @onready var sub_projectiles := $SubProjectiles
 @onready var enemies := $Enemies
@@ -48,9 +48,9 @@ func _ready() -> void:
 	enemies.child_exiting_tree.connect(_on_enemy_removed)
 	player.shoot.connect(on_player_shoot)
 	player.subshoot.connect(on_player_sub_shoot)
-	reset()
+	reset("left")
 
-func reset() -> void:
+func reset(dir: String) -> void:
 	level_ui.fade_from_black()
 	spawns = levels.duplicate(true).pick_random()
 	enemy_timer.stop()
@@ -69,7 +69,7 @@ func reset() -> void:
 	player.rotation = 0
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	
-	_entry("left")
+	_entry(dir)
 	await get_tree().create_timer(2.5, false).timeout
 	
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -241,7 +241,7 @@ func _on_enemy_removed(_enemy) -> void:
 	if enemies.get_child_count() == 1 and spawns.is_empty():
 		if (exits.is_resetting == true):
 			return
-		borders._exit("right")
+		borders._exit(["left", "right", "up", "down"].pick_random())
 		enemy_health_scale *= 1.1
 		enemy_damage_scale *= 1.1
 		enemy_speed_scale *= 1.1

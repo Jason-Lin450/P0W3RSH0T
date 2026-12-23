@@ -6,7 +6,7 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_oi3di"]
 radius = 32.0
 
-[node name="Player" type="CharacterBody2D" unique_id=1981473793 groups=["player"]]
+[node name="Player" type="CharacterBody2D" unique_id=1981473793]
 collision_mask = 2
 script = ExtResource("1_4flbx")
 metadata/_edit_lock_ = true

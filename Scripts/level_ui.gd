@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-@onready var player := get_tree().get_first_node_in_group("player")
+@onready var player := $"../Player"
 @onready var player_health_bar := $PlayerHealthBar
 @onready var player_health := $PlayerHealthBar/PlayerHealth
 @onready var enemy_health_bar := $EnemyHealthBar

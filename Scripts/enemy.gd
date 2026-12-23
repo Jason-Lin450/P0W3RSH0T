@@ -1,7 +1,8 @@
 extends CharacterBody2D
 class_name Enemy
 
-@onready var player := get_tree().get_first_node_in_group("player")
+@onready var player := $"../../Player"
+@onready var enemies := $"../../Enemies".get_children()
 @onready var hb := $EnemyHB
 @onready var sprite := $EnemySprite
 @onready var health_scale = $"../..".enemy_health_scale
@@ -15,7 +16,6 @@ class_name Enemy
 @onready var dmg
 
 func _ready() -> void:
-	add_to_group("enemies")
 	process_mode = Node.PROCESS_MODE_DISABLED
 	visible = false
 	collision_layer = 0
@@ -36,7 +36,7 @@ func move_towards(body: Node2D):
 	velocity = transform.x * speed + knockback
 	move_and_slide()
 	var push := Vector2.ZERO
-	for enemy in get_tree().get_nodes_in_group("enemies"):
+	for enemy in enemies:
 		if enemy == self or !is_instance_valid(enemy):
 			continue
 		
