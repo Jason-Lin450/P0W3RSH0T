@@ -29,7 +29,7 @@ func fade_from_black(duration: float = 1.0):
 
 func _process(delta: float) -> void:
 	player_health_bar.value = player.health
-	player_health.text = str(int(round(player_health_bar.value * 100)) / 100.0)
+	player_health.text = "%.2f" % player.health
 	if !is_instance_valid(current_enemy) or current_enemy.health <= 0:
 		enemy_health_bar.hide()
 		enemy_health.hide()

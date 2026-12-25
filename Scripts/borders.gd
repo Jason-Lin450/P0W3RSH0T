@@ -28,9 +28,13 @@ extends Node2D
 @onready var left_border_bottom_rotation = left_border_bottom.rotation
 @onready var right_border_top_rotation = right_border_top.rotation
 @onready var right_border_bottom_rotation = right_border_bottom.rotation
+var border_tweens: Array[Tween] = []
 
 func _ready() -> void:
-	pass
+	top_bumper.scale = Vector2.ZERO
+	bottom_bumper.scale = Vector2.ZERO
+	left_bumper.scale = Vector2.ZERO
+	right_bumper.scale = Vector2.ZERO
 
 func _move_borders(
 	border_1: Node2D, 
@@ -42,7 +46,9 @@ func _move_borders(
 	trans: Tween.TransitionType, 
 	ease_type: Tween.EaseType
 	):
-	var tween = create_tween().set_parallel(true)
+	var tween = create_tween().set_parallel(true).set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	border_tweens.append(tween)
+	tween.finished.connect(func(): border_tweens.erase(tween))
 	tween.tween_property(
 		border_1, property, dist1, time
 		).set_trans(trans).set_ease(ease_type)
@@ -51,6 +57,7 @@ func _move_borders(
 		).set_trans(trans).set_ease(ease_type)
 
 func _exit(dir: String):
+	var bumper
 	var border_1
 	var border_2
 	var degrees1
@@ -59,18 +66,22 @@ func _exit(dir: String):
 		if (dir == "left"):
 			border_1 = left_border_top
 			border_2 = left_border_bottom
+			bumper = left_bumper
 		elif (dir == "down"):
 			border_1 = bottom_border_left
 			border_2 = bottom_border_right
+			bumper = bottom_bumper
 		degrees1 = 90
 		degrees2 = -90
 	elif (dir == "right" or dir == "up"):
 		if (dir == "right"):
 			border_1 = right_border_top
 			border_2 = right_border_bottom
+			bumper = right_bumper
 		elif (dir == "up"):
 			border_1 = top_border_left
 			border_2 = top_border_right
+			bumper = top_bumper
 		degrees1 = -90
 		degrees2 = 90
 	_move_borders(
@@ -83,8 +94,18 @@ func _exit(dir: String):
 		Tween.TRANS_SINE, 
 		Tween.EASE_OUT
 		)
+	var tween = create_tween().set_parallel(true).set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(bumper, "scale", Vector2(2, 2), 1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	border_tweens.append(tween)
+	tween.finished.connect(func(): border_tweens.erase(tween))
 
 func reset_borders() -> void:
+	for tween in border_tweens:
+		if tween.is_running():
+			tween.kill()
+	
+	border_tweens.clear()
+	
 	top_border_left.position = top_border_left_position
 	top_border_right.position = top_border_right_position
 	bottom_border_left.position = bottom_border_left_position
@@ -101,3 +122,7 @@ func reset_borders() -> void:
 	left_border_bottom.rotation = left_border_bottom_rotation
 	right_border_top.rotation = right_border_top_rotation
 	right_border_bottom.rotation = right_border_bottom_rotation
+	top_bumper.scale = Vector2.ZERO
+	bottom_bumper.scale = Vector2.ZERO
+	left_bumper.scale = Vector2.ZERO
+	right_bumper.scale = Vector2.ZERO

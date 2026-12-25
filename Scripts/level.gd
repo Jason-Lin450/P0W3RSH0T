@@ -27,6 +27,15 @@ extends Node2D
 @onready var indicators := $Indicators
 @onready var enemy_timer := $EnemyTimer
 @onready var level_ui := $LevelUI
+const DIRECTIONS: Array[Vector2i] = [
+	Vector2i(-1, -2),
+	Vector2i(1, -2),
+	Vector2i(-1, 2),
+	Vector2i(1, 2),
+	Vector2i(-2, -1),
+	Vector2i(-2, 1),
+	Vector2i(2, -1),
+	Vector2i(2, 1)]
 
 var projectile_scene := preload("res://Scenes/projectile.tscn")
 var sub_projectile_scene := preload("res://Scenes/sub_projectile.tscn")
@@ -34,8 +43,12 @@ var indicator_scene := preload("res://Scenes/indicator.tscn")
 var map_scene := preload("res://Scenes/map.tscn")
 
 var spawns
-var map : Node
+var map_node : Node
+var map: Array[MapNode] = []
 var rng := RandomNumberGenerator.new()
+var current_depth: int = 0
+var current_map_node: MapNode
+
 var enemy_health_scale = 1
 var enemy_damage_scale = 1
 var enemy_speed_scale = 1
@@ -49,6 +62,7 @@ func _ready() -> void:
 	player.shoot.connect(on_player_shoot)
 	player.subshoot.connect(on_player_sub_shoot)
 	reset("left")
+	generate_map(5)
 
 func reset(dir: String) -> void:
 	level_ui.fade_from_black()
@@ -77,13 +91,13 @@ func reset(dir: String) -> void:
 
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("map"):
-		if is_instance_valid(map):
-			map.queue_free()
-			map = null
+		if is_instance_valid(map_node):
+			map_node.queue_free()
+			map_node = null
 			get_tree().paused = false
 		else:
-			map = map_scene.instantiate()
-			add_child(map)
+			map_node = map_scene.instantiate()
+			add_child(map_node)
 			get_tree().paused = true
 
 func _entry(dir: String) -> void:
@@ -245,3 +259,177 @@ func _on_enemy_removed(_enemy) -> void:
 		enemy_health_scale *= 1.1
 		enemy_damage_scale *= 1.1
 		enemy_speed_scale *= 1.1
+
+func generate_map(depth: int):
+	map.clear()
+	
+	var deepest_nodes: Array[MapNode] = []
+	
+	var start = MapNode.new()
+	start.grid_position = Vector2i.ZERO
+	start.type = MapNode.Type.COMBAT
+	start.depth = 0
+	
+	map.append(start)
+	deepest_nodes.append(start)
+	
+	for d in range(depth):
+		var nodes: Array[MapNode] = []
+		
+		for parent in deepest_nodes:
+			for b in range(3):
+				var directions = DIRECTIONS.duplicate()
+				directions.shuffle()
+				
+				var merged = false
+				
+				for direction in directions:
+					var pos = parent.grid_position + direction
+					
+					for existing in nodes:
+						if existing.grid_position == pos:
+							if pos not in parent.connections:
+								if not would_intersect(parent, pos):
+									parent.connections.append(pos)
+									merged = true
+									break
+									
+					if merged:
+						break
+						
+				if merged:
+					continue
+					
+				for direction in directions:
+					var pos = parent.grid_position + direction
+					
+					if not is_valid_position(pos, parent):
+						continue
+						
+					var node = MapNode.new()
+					node.grid_position = pos
+					node.type = MapNode.Type.COMBAT
+					node.depth = d + 1
+					
+					nodes.append(node)
+					map.append(node)
+					parent.connections.append(pos)
+					
+					break
+					
+		deepest_nodes = nodes
+	remove_dead_ends(depth)
+
+func is_valid_position(pos: Vector2i, parent: MapNode) -> bool:
+	if pos.length_squared() < parent.grid_position.length_squared():
+			return false
+	
+	for node in map:
+		if node.grid_position == pos:
+			return false
+		
+		if node == parent:
+			continue
+		
+		#var difference: Vector2i = pos - node.grid_position
+		#
+		#if difference in DIRECTIONS:
+			#return false
+			
+	if would_intersect(parent, pos):
+		return false
+	
+	return true
+
+func segments_intersect(hs: Vector2i, he: Vector2i, vs: Vector2i, ve: Vector2i) -> bool:
+	return (
+		vs.x >= mini(hs.x, he.x)
+		and vs.x <= maxi(hs.x, he.x)
+		and hs.y >= mini(vs.y, ve.y)
+		and hs.y <= maxi(vs.y, ve.y)
+	)
+	
+func connections_intersect(
+	s1: Vector2i,
+	e1: Vector2i,
+	s2: Vector2i,
+	e2: Vector2i
+	) -> bool:
+	var corner1 = get_elbow_corner(s1, e1)
+	var corner2 = get_elbow_corner(s2, e2)
+
+	var first = [s1, corner1, e1]
+	var second = [s2, corner2, e2]
+
+	for i in range(2):
+		for j in range(2):
+			var a = first[i]
+			var b = first[i + 1]
+			var c = second[j]
+			var d = second[j + 1]
+
+			if a.y == b.y and c.x == d.x:
+				if segments_intersect(a, b, c, d):
+					return true
+
+			elif a.x == b.x and c.y == d.y:
+				if segments_intersect(c, d, a, b):
+					return true
+
+	return false
+	
+func would_intersect(parent: MapNode, pos: Vector2i) -> bool:
+	for node in map:
+		for connection in node.connections:
+			if connection == parent.grid_position:
+				continue
+				
+			if node.grid_position == parent.grid_position:
+				continue
+				
+			if connection == pos:
+				continue
+				
+			if connections_intersect(
+				parent.grid_position,
+				pos,
+				node.grid_position,
+				connection
+			):
+				return true
+				
+	return false
+
+func get_elbow_corner(a: Vector2i, b: Vector2i) -> Vector2i:
+	var difference = b - a
+
+	if abs(difference.x) > abs(difference.y):
+		return Vector2i(b.x, a.y)
+	else:
+		return Vector2i(a.x, b.y)
+
+func remove_dead_ends(max_depth: int) -> void:
+	var valid: Dictionary = {}
+
+	for node in map:
+		if node.depth == max_depth:
+			valid[node.grid_position] = true
+
+	for d in range(max_depth - 1, -1, -1):
+		for node in map:
+			if node.depth != d:
+				continue
+
+			for connection in node.connections:
+				if valid.has(connection):
+					valid[node.grid_position] = true
+					break
+
+	for node in map.duplicate():
+		if not valid.has(node.grid_position):
+			map.erase(node)
+			continue
+
+		for connection in node.connections.duplicate():
+			if not valid.has(connection):
+				node.connections.erase(connection)

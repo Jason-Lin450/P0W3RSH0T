@@ -21,7 +21,7 @@ radius = 12.0
 script = ExtResource("1_1r7dd")
 metadata/_edit_lock_ = true
 
-[node name="TopBorderLeft" type="StaticBody2D" parent="." unique_id=718810253]
+[node name="TopBorderLeft" type="AnimatableBody2D" parent="." unique_id=1198688992]
 position = Vector2(184, 32)
 collision_layer = 2
 collision_mask = 29
@@ -39,7 +39,7 @@ scale = Vector2(455.99988, 8)
 texture = SubResource("CanvasTexture_qk2o7")
 metadata/_edit_lock_ = true
 
-[node name="TopBorderRight" type="StaticBody2D" parent="." unique_id=412502404]
+[node name="TopBorderRight" type="AnimatableBody2D" parent="." unique_id=1101050102]
 position = Vector2(1096, 32)
 collision_layer = 2
 collision_mask = 29
@@ -57,7 +57,7 @@ scale = Vector2(455.99997, 8.000999)
 texture = SubResource("CanvasTexture_j6gam")
 metadata/_edit_lock_ = true
 
-[node name="BottomBorderLeft" type="StaticBody2D" parent="." unique_id=1564538574]
+[node name="BottomBorderLeft" type="AnimatableBody2D" parent="." unique_id=1414994639]
 position = Vector2(184, 688)
 collision_layer = 2
 collision_mask = 29
@@ -76,7 +76,7 @@ scale = Vector2(455.99988, 8)
 texture = SubResource("CanvasTexture_j6gam")
 metadata/_edit_lock_ = true
 
-[node name="BottomBorderRight" type="StaticBody2D" parent="." unique_id=1693802079]
+[node name="BottomBorderRight" type="AnimatableBody2D" parent="." unique_id=2012784693]
 position = Vector2(1096, 688)
 collision_layer = 2
 collision_mask = 29
@@ -95,7 +95,7 @@ scale = Vector2(456, 8)
 texture = SubResource("CanvasTexture_j6gam")
 metadata/_edit_lock_ = true
 
-[node name="LeftBorderTop" type="StaticBody2D" parent="." unique_id=402253517]
+[node name="LeftBorderTop" type="AnimatableBody2D" parent="." unique_id=316689824]
 position = Vector2(184, 32)
 collision_layer = 2
 collision_mask = 29
@@ -114,7 +114,7 @@ scale = Vector2(8, 328.00055)
 texture = SubResource("CanvasTexture_j6gam")
 metadata/_edit_lock_ = true
 
-[node name="RightBorderTop" type="StaticBody2D" parent="." unique_id=1999602770]
+[node name="RightBorderTop" type="AnimatableBody2D" parent="." unique_id=1816539480]
 position = Vector2(1096, 32)
 collision_layer = 2
 collision_mask = 29
@@ -133,7 +133,7 @@ scale = Vector2(8, 327.99994)
 texture = SubResource("CanvasTexture_j6gam")
 metadata/_edit_lock_ = true
 
-[node name="LeftBorderBottom" type="StaticBody2D" parent="." unique_id=73543228]
+[node name="LeftBorderBottom" type="AnimatableBody2D" parent="." unique_id=857831081]
 position = Vector2(184, 688)
 collision_layer = 2
 collision_mask = 29
@@ -151,7 +151,7 @@ scale = Vector2(8.001, 328)
 texture = SubResource("CanvasTexture_j6gam")
 metadata/_edit_lock_ = true
 
-[node name="RightBorderBottom" type="StaticBody2D" parent="." unique_id=528766325]
+[node name="RightBorderBottom" type="AnimatableBody2D" parent="." unique_id=1558413089]
 position = Vector2(1096, 688)
 collision_layer = 2
 collision_mask = 29

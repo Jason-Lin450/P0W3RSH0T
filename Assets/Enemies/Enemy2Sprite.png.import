@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bx12rugbykh11"
-path="res://.godot/imported/Enemy2Sprite.png-ab92340324ed08326751a1552dc34087.ctex"
+path="res://.godot/imported/Enemy2Sprite.png-c3a19fb156b638bf753cf6ab6f2f656b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Enemy2Sprite.png"
-dest_files=["res://.godot/imported/Enemy2Sprite.png-ab92340324ed08326751a1552dc34087.ctex"]
+source_file="res://Assets/Enemies/Enemy2Sprite.png"
+dest_files=["res://.godot/imported/Enemy2Sprite.png-c3a19fb156b638bf753cf6ab6f2f656b.ctex"]
 
 [params]
 
