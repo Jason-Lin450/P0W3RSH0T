@@ -15,7 +15,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Background" type="TextureRect" parent="ScrollContainer" unique_id=1707871720]
-custom_minimum_size = Vector2(3240, 1821)
+custom_minimum_size = Vector2(5000, 5000)
 layout_mode = 2
 size_flags_horizontal = 4
 texture = ExtResource("1_26yhd")

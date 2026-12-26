@@ -62,7 +62,8 @@ func _ready() -> void:
 	player.shoot.connect(on_player_shoot)
 	player.subshoot.connect(on_player_sub_shoot)
 	reset("left")
-	generate_map(5)
+	generate_map(10)
+	current_map_node = map[0]
 
 func reset(dir: String) -> void:
 	level_ui.fade_from_black()
@@ -277,7 +278,7 @@ func generate_map(depth: int):
 		var nodes: Array[MapNode] = []
 		
 		for parent in deepest_nodes:
-			for b in range(3):
+			for b in range(2):
 				var directions = DIRECTIONS.duplicate()
 				directions.shuffle()
 				
@@ -308,8 +309,22 @@ func generate_map(depth: int):
 						
 					var node = MapNode.new()
 					node.grid_position = pos
-					node.type = MapNode.Type.COMBAT
 					node.depth = d + 1
+					var chance = rng.randf()
+					if d == depth - 1:
+						node.type = MapNode.Type.BOSS
+					elif d == depth / 2:
+						node.type = MapNode.Type.CHEST
+					elif chance < 0.4:
+						node.type = MapNode.Type.COMBAT
+					elif chance < 0.7:
+						node.type = MapNode.Type.EVENT
+					elif chance < 0.8:
+						node.type = MapNode.Type.CHEST
+					elif chance < 0.9 and node.depth > 2:
+						node.type = MapNode.Type.ELITE
+					else:
+						node.type = MapNode.Type.SHOP
 					
 					nodes.append(node)
 					map.append(node)

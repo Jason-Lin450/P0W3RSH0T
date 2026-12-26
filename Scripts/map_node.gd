@@ -6,6 +6,7 @@ enum Type {
 	ELITE,
 	SHOP,
 	EVENT,
+	CHEST,
 	BOSS
 }
 

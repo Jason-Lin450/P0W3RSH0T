@@ -3,7 +3,9 @@ extends CanvasLayer
 @onready var scroll_container := $ScrollContainer
 @onready var background := $ScrollContainer/Background
 @onready var start := $ScrollContainer/Background/Start
-@onready var map = $"..".map
+@onready var level = $".."
+@onready var map = level.map
+@onready var current_map_node = level.current_map_node
 var _drag_button: MouseButton = MOUSE_BUTTON_LEFT
 var _hold_stop_time: float = 0.08
 var _is_dragging: bool = false
@@ -59,7 +61,18 @@ func create_map_node(node: MapNode):
 
 	background.add_child(texture_rect)
 
-	texture_rect.texture = preload("res://Assets/Enemies/EnemySprite.png")
+	if node.type == MapNode.Type.COMBAT:
+		texture_rect.texture = preload("res://Assets/Enemies/EnemySprite.png")
+	elif node.type == MapNode.Type.EVENT:
+		texture_rect.texture = preload("res://Assets/PlayerSprite.png")
+	elif node.type == MapNode.Type.CHEST:
+		texture_rect.texture = preload("res://Assets/SubProjectileSprite.png")
+	elif node.type == MapNode.Type.ELITE:
+		texture_rect.texture = preload("res://Assets/Enemies/Enemy2Sprite.png")
+	elif node.type == MapNode.Type.SHOP:
+		texture_rect.texture = preload("res://Assets/ProjectileSprite.png")
+	else:
+		texture_rect.texture = preload("res://Assets/Enemies/Enemy3Sprite.png")
 	texture_rect.stretch_mode = TextureRect.STRETCH_SCALE
 	texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	texture_rect.set_anchors_preset(Control.PRESET_CENTER)
@@ -67,13 +80,19 @@ func create_map_node(node: MapNode):
 	texture_rect.size = Vector2(50, 50)
 
 	texture_rect.position = start.position + start.size / 2 + Vector2(node.grid_position) * 100.0 - Vector2(25, 25)
+	if current_map_node == node or node.grid_position in current_map_node.connections:
+		texture_rect.z_index = 1
 
 func create_connection(from: MapNode, to: Vector2i):
 	var line = Line2D.new()
 	background.add_child(line)
 
 	line.width = 4.0
-	line.default_color = Color.from_hsv(randf(), 1.0, 1.0)
+	if (current_map_node == from):
+		line.default_color = Color.YELLOW
+		line.z_index = 1
+	else:
+		line.default_color = Color.WHITE
 	line.joint_mode = Line2D.LINE_JOINT_SHARP
 
 	var start_pos = start.position + start.size / 2
@@ -92,3 +111,25 @@ func create_connection(from: MapNode, to: Vector2i):
 	line.add_point(from_pos)
 	line.add_point(corner)
 	line.add_point(to_pos)
+
+	add_arrow(line.points[-1], line.points[-2], line.default_color)
+	add_arrow(line.points[-2], line.points[-3], line.default_color)
+
+func add_arrow(p1: Vector2, p2: Vector2, c: Color):
+	var end = p1
+	var start_pos = p2
+
+	var direction = (end - start_pos).normalized()
+
+	var arrow = Polygon2D.new()
+	arrow.polygon = PackedVector2Array([
+		Vector2(0, 0),
+		Vector2(-15, -9),
+		Vector2(-15, 9)
+	])
+
+	background.add_child(arrow)
+
+	arrow.position = (start_pos + end) / 2
+	arrow.rotation = direction.angle()
+	arrow.color = c
